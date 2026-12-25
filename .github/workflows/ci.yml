@@ -63,3 +63,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: docker build -t fitplan .
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Start the PostgreSQL that comes with the runner
+        run: Get-Service postgresql* | Set-Service -StartupType Manual -PassThru | Start-Service
+      - run: python run.py setup
+        env: { PGPASSWORD: root }
+      - run: python run.py test
