@@ -9,6 +9,8 @@ export interface User {
   role: "member" | "admin";
   is_guest: boolean;
   weekly_goal: number;
+  email_verified: boolean;
+  reminder_hour: number | null;
 }
 
 export interface ActivityInput {

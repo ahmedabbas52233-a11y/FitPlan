@@ -388,7 +388,7 @@
   .under-hero { padding: 1.5rem var(--gutter) 0; margin-bottom: -1rem; }
 
   /* The knot is one object. It travels between pages instead of being redrawn. */
-  .week-hero-knot, .time-hero-knot, .gate-scene, .setup-scene, .today-scene, .breathe-scene, .dimension-scene, .session-figure, .guide-scene { view-transition-name: scene; }
+  .week-hero-knot, .time-hero-knot, .gate-scene, .setup-scene, .today-scene, .breathe-scene, .dimension-scene, .session-figure, .guide-scene, .coach-scene { view-transition-name: scene; }
 
   /* Rings for days */
   .day-ring { position: relative; display: grid; place-items: center; width: 100%; max-width: 3.6rem; aspect-ratio: 1; font-size: 0.9063rem; font-weight: 600; }
@@ -402,9 +402,9 @@
   .is-today .day-ring > span { background: var(--yellow); color: var(--on-yellow); border-radius: 99px; padding: 0 0.4em; }
 
   /* Setup, breathing, guide and explorer share a stage beside their words */
-  .setup, .breathe, .guide, .dimension { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: calc(100svh - var(--top)); }
-  .setup-scene, .breathe-scene, .guide-scene, .dimension-scene { position: sticky; top: var(--top); height: calc(100svh - var(--top)); }
-  .setup-text, .breathe-text, .guide-text, .dimension-text { display: grid; gap: 1.4rem; align-content: center; justify-items: start; padding: 2.5rem var(--gutter) 3.5rem 0; }
+  .setup, .breathe, .guide, .dimension, .coach { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: calc(100svh - var(--top)); }
+  .setup-scene, .breathe-scene, .guide-scene, .dimension-scene, .coach-scene { position: sticky; top: var(--top); height: calc(100svh - var(--top)); }
+  .setup-text, .breathe-text, .guide-text, .dimension-text, .coach-text { display: grid; gap: 1.4rem; align-content: center; justify-items: start; padding: 2.5rem var(--gutter) 3.5rem 0; }
   .setup-text > *, .dimension-text > * { max-width: 100%; }
   .setup-text .ring-row, .setup .scrub { width: 100%; }
   .setup-groups { display: grid; gap: 1rem; }
@@ -448,6 +448,20 @@
   .figure-turns:active { cursor: grabbing; }
 
   .breathe-text { min-height: 24rem; }
+  .coach-text > * { width: 100%; }
+  .coach-text .form { gap: 0.9rem; }
+  .coach-text label { font-size: 1.125rem; }
+  .coach-ideas { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .coach-ideas .chip { font-size: 0.9375rem; }
+  .coach-answer { scroll-margin-block: 6rem; display: grid; gap: 0.6rem; }
+  .coach-reply { font-size: 1.25rem; }
+  .coach-answer li { display: grid; grid-template-columns: auto 1fr auto; gap: 0.3rem 0.9rem; align-items: center; padding: 0.8rem 0; border-bottom: 1px solid var(--line); }
+
+  .example-bar { position: sticky; top: var(--top); z-index: 15; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 2rem; padding: 0.6rem var(--gutter); background: var(--card); }
+  .offline-bar { max-width: none; padding: 0.5rem var(--gutter); background: var(--yellow); color: var(--on-yellow); font-weight: 600; }
+  .week-nav-plain { margin-left: 0; }
+  .card-title-plain { cursor: inherit; }
+  .card-title-plain:hover { text-decoration: none; }
   .breathe-count { font: 800 clamp(5rem, 14vw, 11rem)/0.9 var(--display); font-variant-numeric: tabular-nums; }
 
   .dials { display: grid; gap: 0.5rem; width: min(27rem, 100%); }
@@ -518,14 +532,18 @@
     .try-group { grid-template-columns: 1fr; }
     .nav-wide { display: none !important; }
     .panel-admin { display: grid; }
-    .setup, .breathe, .guide, .dimension, .today-hero, .today-body, .diary, .tour { grid-template-columns: minmax(0, 1fr); }
-    .setup, .breathe, .guide { min-height: 0; align-content: start; }
-    .setup-scene, .breathe-scene, .guide-scene { position: static; height: 40svh; }
+    .setup, .breathe, .guide, .coach, .dimension, .today-hero, .today-body, .diary, .tour { grid-template-columns: minmax(0, 1fr); }
+    .setup, .breathe, .guide, .coach { min-height: 0; align-content: start; }
+    .setup-scene, .breathe-scene, .guide-scene, .coach-scene { position: static; height: 40svh; }
     .guide-scene { height: 52svh; }
     .dimension-scene { height: 42svh; z-index: 2; background: var(--court); }
     .today-scene { height: 19rem; order: -1; }
     .today-text { padding-top: 0; }
-    .setup-text, .breathe-text, .guide-text, .dimension-text { padding: 1rem var(--gutter) 3rem; align-content: start; }
+    .coach-answer li { grid-template-columns: auto 1fr; }
+    .coach-answer .agenda-actions { grid-column: 2; }
+    .coach-scene { height: 32svh; }
+    .example-bar { position: static; }
+    .setup-text, .breathe-text, .guide-text, .dimension-text, .coach-text { padding: 1rem var(--gutter) 3rem; align-content: start; }
     .squad { grid-auto-rows: 15.5rem; }
     .week-hero-knot, .time-hero-knot { height: 19rem; margin-inline: calc(var(--gutter) * -1); }
     .week-hero { padding-bottom: 1rem; }

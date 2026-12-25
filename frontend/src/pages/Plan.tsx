@@ -7,7 +7,7 @@ import { useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { api, ApiError, type ChangedWeek, type Entry, type Status, type Week } from "../api";
 import { addDays, dayName, dayNumber, dayShort, duration, fullDay, localToday, weekLabel, weekStart } from "../dates";
-import { usePlanRefresh, useUpdateEntry, useWeek } from "../queries";
+import { usePlanRefresh, useUpdateEntry, useWeek, type EntryChanges } from "../queries";
 import { segmentsOf } from "../sessions";
 import { AddSession } from "../ui/AddSession";
 import { EditSession } from "../ui/EditSession";
@@ -25,6 +25,7 @@ export function Plan() {
   const [adding, setAdding] = useState<string | null>(null);
   const [editing, setEditing] = useState<Entry | null>(null);
   const [focus, setFocus] = useState<number | null>(null);
+  const update = useUpdateEntry(start);
 
   if (error && !week) return <Problem error={error} retry={refetch} />;
   if (!week) return <Loading />;
@@ -34,7 +35,7 @@ export function Plan() {
     <>
       <WeekHero week={week} focus={focus} setFocus={setFocus} go={go} />
       <Toolbar week={week} onAdd={() => setAdding(week.start <= week.today && week.today <= addDays(week.start, 6) ? week.today : week.start)} />
-      <Board week={week} focus={focus} setFocus={setFocus} onAdd={setAdding} onEdit={setEditing} />
+      <Board week={week} focus={focus} setFocus={setFocus} onChange={(id, changes) => update.mutate({ id, ...changes })} onAdd={setAdding} onEdit={setEditing} />
       {adding && <AddSession day={adding} onClose={() => setAdding(null)} />}
       {editing && <EditSession entry={editing} onClose={() => setEditing(null)} />}
     </>
@@ -45,10 +46,11 @@ interface HeroProps {
   week: Week;
   focus: number | null;
   setFocus: (day: number | null) => void;
-  go: (start: string) => void;
+  /** Leave out to hide the arrows. */
+  go?: (start: string) => void;
 }
 
-function WeekHero({ week, focus, setFocus, go }: HeroProps) {
+export function WeekHero({ week, focus, setFocus, go }: HeroProps) {
   const labels = useRef<(HTMLElement | null)[]>([]);
   const days = useMemo(() => segmentsOf(week), [week]);
   const change = week.done_minutes - week.last_week_minutes;
@@ -57,15 +59,19 @@ function WeekHero({ week, focus, setFocus, go }: HeroProps) {
   return (
     <section className="court week-hero">
       <div className="week-hero-text">
-        <nav className="week-nav" aria-label="Choose a week">
-          <button type="button" className="icon-button" aria-label="Previous week" onClick={() => go(addDays(week.start, -7))}>
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" /></svg>
-          </button>
+        <nav className={go ? "week-nav" : "week-nav week-nav-plain"} aria-label="Week">
+          {go && (
+            <button type="button" className="icon-button" aria-label="Previous week" onClick={() => go(addDays(week.start, -7))}>
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" /></svg>
+            </button>
+          )}
           <span>{weekLabel(week.start)}</span>
-          <button type="button" className="icon-button" aria-label="Next week" onClick={() => go(addDays(week.start, 7))}>
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" /></svg>
-          </button>
-          {!isNow && <button type="button" className="link-button" onClick={() => go(weekStart(week.today))}>Go to this week</button>}
+          {go && (
+            <button type="button" className="icon-button" aria-label="Next week" onClick={() => go(addDays(week.start, 7))}>
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" /></svg>
+            </button>
+          )}
+          {go && !isNow && <button type="button" className="link-button" onClick={() => go(weekStart(week.today))}>Go to this week</button>}
         </nav>
         <h1>{week.headline}</h1>
         <p>{week.detail}</p>
@@ -100,7 +106,7 @@ function WeekHero({ week, focus, setFocus, go }: HeroProps) {
               }}
               type="button"
               className="ring-label"
-              aria-label={`${dayName(day)}: ${total ? `${done} of ${total} minutes done` : "nothing planned"}. Show this day.`}
+              aria-label={`${dayShort(day)}: ${total ? `${done} of ${total} minutes done` : "nothing planned"}. Show this day.`}
               aria-pressed={focus === i}
               onClick={() => {
                 setFocus(focus === i ? null : i);
@@ -153,12 +159,13 @@ interface BoardProps {
   week: Week;
   focus: number | null;
   setFocus: (day: number | null) => void;
-  onAdd: (day: string) => void;
-  onEdit: (entry: Entry) => void;
+  onChange: (id: number, changes: EntryChanges) => void;
+  /** Without these two, sessions can be moved and ticked off but not added or opened. */
+  onAdd?: (day: string) => void;
+  onEdit?: (entry: Entry) => void;
 }
 
-function Board({ week, focus, setFocus, onAdd, onEdit }: BoardProps) {
-  const update = useUpdateEntry(week.start);
+export function Board({ week, focus, setFocus, onChange, onAdd, onEdit }: BoardProps) {
   const [held, setHeld] = useState<Entry | null>(null);
   // Mouse drags start after a few pixels; touch needs a short hold, so the page still scrolls.
   const sensors = useSensors(
@@ -175,7 +182,7 @@ function Board({ week, focus, setFocus, onAdd, onEdit }: BoardProps) {
       toast("A finished session can't move to a later day.", "error");
       return;
     }
-    update.mutate({ id: entry.id, planned_date: day });
+    onChange(entry.id, { planned_date: day });
   };
 
   return (
@@ -193,7 +200,7 @@ function Board({ week, focus, setFocus, onAdd, onEdit }: BoardProps) {
             <Lane
               key={day} index={i} day={day} today={week.today} focused={focus === i} onFocus={setFocus}
               entries={week.entries.filter((e) => e.planned_date === day)} onAdd={onAdd} onEdit={onEdit}
-              onStatus={(entry, status) => update.mutate({ id: entry.id, status })}
+              onStatus={(entry, status) => onChange(entry.id, { status })}
             />
           );
         })}
@@ -210,8 +217,8 @@ interface LaneProps {
   focused: boolean;
   entries: Entry[];
   onFocus: (day: number | null) => void;
-  onAdd: (day: string) => void;
-  onEdit: (entry: Entry) => void;
+  onAdd?: (day: string) => void;
+  onEdit?: (entry: Entry) => void;
   onStatus: (entry: Entry, status: Status) => void;
 }
 
@@ -235,9 +242,11 @@ function Lane({ index, day, today, focused, entries, onFocus, onAdd, onEdit, onS
           <DraggableCard key={entry.id} entry={entry} today={today} onEdit={onEdit} onStatus={onStatus} />
         ))}
       </ul>
-      <button type="button" className="lane-add" aria-label={`Add a session on ${dayName(day)}`} onClick={() => onAdd(day)}>
-        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" /></svg>
-      </button>
+      {onAdd && (
+        <button type="button" className="lane-add" aria-label={`Add a session on ${dayName(day)}`} onClick={() => onAdd(day)}>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" /></svg>
+        </button>
+      )}
     </section>
   );
 }
@@ -272,7 +281,11 @@ function Card({ entry, today, lifted, onEdit, onStatus }: CardProps) {
       // Longer sessions take up more of the day.
       style={{ minHeight: 84 + Math.min(entry.minutes, 90) * 0.9 }}
     >
-      <button type="button" className="card-title" onClick={() => onEdit?.(entry)}>{activity.title}</button>
+      {onEdit || lifted ? (
+        <button type="button" className="card-title" onClick={() => onEdit?.(entry)}>{activity.title}</button>
+      ) : (
+        <strong className="card-title card-title-plain">{activity.title}</strong>
+      )}
       <p className="card-meta">
         {duration(entry.minutes)}
         {entry.status === "skipped" && ", skipped"}
@@ -283,7 +296,7 @@ function Card({ entry, today, lifted, onEdit, onStatus }: CardProps) {
           title={activity.title} done={done} disabled={later && !done} hint="You can tick this off on the day"
           onClick={() => onStatus?.(entry, done ? "planned" : "done")}
         />
-        {!done && (
+        {!done && onEdit && (
           <Link to={`/session/${entry.id}`} className="card-start" aria-label={`Start ${activity.title}`} viewTransition>Start</Link>
         )}
       </div>

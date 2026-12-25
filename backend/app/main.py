@@ -7,7 +7,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 
-from .api import admin, auth, library, plan, progress
+from .api import admin, auth, coach, library, plan, progress
 from .config import get_settings
 from .deps import Db
 
@@ -67,7 +67,7 @@ async def explain_validation(_: Request, error: RequestValidationError):
     return JSONResponse({"detail": f"{name.replace('_', ' ').capitalize()}: {message}", "fields": fields}, 422)
 
 
-for module in (auth, library, plan, progress, admin):
+for module in (auth, library, plan, progress, coach, admin):
     app.include_router(module.router, prefix="/api")
 
 

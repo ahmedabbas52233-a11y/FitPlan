@@ -58,7 +58,10 @@ export function Today() {
           {isNew ? (
             <>
               <p className="today-line">Tell FitPlan what you like, and it builds your first week. It takes a minute.</p>
-              <div className="actions"><Link to="/welcome" className="button button-big" viewTransition>Set up my week</Link></div>
+              <div className="actions">
+                <Link to="/welcome" className="button button-big" viewTransition>Set up my week</Link>
+                <Link to="/example" className="button button-big button-chalk" viewTransition>See an example</Link>
+              </div>
             </>
           ) : next ? (
             <>
@@ -138,7 +141,7 @@ export function Today() {
                   <span className="agenda-title">{e.activity.title}</span>
                   <span className="soft">{dayName(e.planned_date)}, {duration(e.minutes)}</span>
                   <span className="agenda-actions">
-                    <button type="button" className="link-button" aria-label={`Move ${e.activity.title} to today`} onClick={() => update.mutate({ id: e.id, planned_date: today })}>Move to today</button>
+                    <button type="button" className="link-button" aria-label={`Move to today: ${e.activity.title}`} onClick={() => update.mutate({ id: e.id, planned_date: today })}>Move to today</button>
                     <button type="button" className="link-button" aria-label={`Skip ${e.activity.title}`} onClick={() => update.mutate({ id: e.id, status: "skipped" })}>Skip</button>
                   </span>
                 </li>
@@ -149,14 +152,17 @@ export function Today() {
 
         {others.length > 0 && (
           <section>
-            <h2>In the mood for something else?</h2>
+            <div className="page-head">
+              <h2>In the mood for something else?</h2>
+              <Link to="/coach" viewTransition>Ask the coach</Link>
+            </div>
             <ul className="agenda">
               {others.map((a) => (
                 <li key={a.id} data-discipline={a.discipline}>
                   <i className="dot" data-discipline={a.discipline} aria-hidden="true" />
                   <span className="agenda-title">{a.title}</span>
                   <span className="soft">{duration(a.minutes)}. {a.reason}</span>
-                  <button type="button" className="link-button" disabled={startNow.isPending} aria-label={`Start ${a.title} now`} onClick={() => startNow.mutate(a)}>Start now</button>
+                  <button type="button" className="link-button" disabled={startNow.isPending} aria-label={`Start now: ${a.title}`} onClick={() => startNow.mutate(a)}>Start now</button>
                 </li>
               ))}
             </ul>

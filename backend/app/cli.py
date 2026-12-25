@@ -10,8 +10,9 @@ from sqlalchemy import func, select
 
 from .db import SessionLocal
 from .models import User
-from .security import check_password_strength, hash_password
+from .security import check_password_strength, hash_password, now
 from .services.guests import purge_empty_guests
+from .services.reminders import send_due_reminders
 
 
 def create_admin(email: str, name: str) -> None:
@@ -47,10 +48,14 @@ def main() -> None:
     admin.add_argument("email")
     admin.add_argument("--name", default="Admin")
     commands.add_parser("purge-guests", help="delete empty guest plans unused for 90 days")
+    commands.add_parser("send-reminders", help="email today's plan to people who asked for it; run this every hour")
     args = parser.parse_args()
 
     if args.command == "create-admin":
         create_admin(args.email, args.name)
+    elif args.command == "send-reminders":
+        with SessionLocal() as db:
+            print(f"Sent {send_due_reminders(db, now())} reminders.")
     else:
         with SessionLocal() as db:
             print(f"Removed {purge_empty_guests(db)} empty guest plans.")

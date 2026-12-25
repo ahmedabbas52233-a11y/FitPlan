@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from "react-router";
+import { useOnline } from "../offline";
 import { useMe } from "../queries";
 import { Toasts } from "./toast";
 
@@ -15,6 +16,7 @@ export function Shell() {
   const { data: me } = useMe();
   const { pathname } = useLocation();
   const member = me && !me.is_guest;
+  const online = useOnline();
 
   /** A section stays lit on every page that belongs to it. */
   const current = (paths: string[]) =>
@@ -43,6 +45,7 @@ export function Shell() {
         </nav>
         {!member && <Link to="/login" className="button button-chalk top-sign-in" viewTransition>Sign in</Link>}
       </header>
+      {!online && <p className="offline-bar" role="status">You're offline. You can look around, but changes won't save.</p>}
       <main id="main" tabIndex={-1}>
         <Outlet />
       </main>
@@ -50,7 +53,9 @@ export function Shell() {
         <p>FitPlan is a planning tool, not medical advice. Talk to a doctor before a big change in how you exercise.</p>
         <nav aria-label="More">
           <Link to="/movements" viewTransition>Movements</Link>
+          <Link to="/coach" viewTransition>Coach</Link>
           <Link to="/breathe" viewTransition>Breathe</Link>
+          <Link to="/example" viewTransition>Example week</Link>
           <Link to="/fourth-dimension" viewTransition>The fourth dimension</Link>
           <Link to="/privacy" viewTransition>Privacy</Link>
         </nav>

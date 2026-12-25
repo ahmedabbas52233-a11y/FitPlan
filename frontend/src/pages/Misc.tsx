@@ -34,6 +34,10 @@ export function Privacy() {
       <p>One cookie keeps your plan open in this browser. There are no advertising or analytics cookies. Your theme and motion choices stay on your device.</p>
       <h2>Who can see it</h2>
       <p>Only you see your diary and your own activities. Admins see totals, your name and email, and a log of sign-ins and account changes.</p>
+      <h2>The coach</h2>
+      <p>The coach page says whether it uses an AI service. If it does, your message, the names of your activities and this week's minutes are sent to that service to get an answer. Your name, email and diary notes are not. FitPlan doesn't store what you type there.</p>
+      <h2>On this device</h2>
+      <p>Pages you have opened are kept so they work offline. They are removed when you sign out.</p>
       <h2>Leaving</h2>
       <p>You can download everything or delete it at any time in <Link to="/account">settings</Link>. Deleting is immediate.</p>
     </div>

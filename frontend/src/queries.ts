@@ -5,10 +5,11 @@ import { toast } from "./ui/toast";
 export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
+      networkMode: "always", // offline, the service worker answers
       staleTime: 30_000,
       retry: (count, error) => count < 2 && !(error instanceof ApiError && error.status >= 400 && error.status < 500),
     },
-    mutations: { onError: (error) => toast(error.message, "error") },
+    mutations: { networkMode: "always", onError: (error) => toast(error.message, "error") },
   },
 });
 

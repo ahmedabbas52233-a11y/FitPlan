@@ -30,6 +30,8 @@ class UserOut(Out):
     role: str
     is_guest: bool
     weekly_goal: int
+    email_verified: bool
+    reminder_hour: int | None
 
 
 class RegisterIn(In):
@@ -60,6 +62,14 @@ class PasswordIn(In):
 class ProfileIn(In):
     name: Name | None = None
     weekly_goal: Goal | None = None
+
+
+class ConfirmIn(In):
+    token: Annotated[str, Field(max_length=200)]
+
+
+class ReminderIn(In):
+    hour: Annotated[int, Field(ge=0, le=23)] | None
 
 
 class DeleteAccountIn(In):

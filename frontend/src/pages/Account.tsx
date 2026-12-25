@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
 import { api, type User } from "../api";
+import { forgetSavedPages } from "../offline";
 import { useMe, usePlanRefresh } from "../queries";
 import { saveSetting, useSetting } from "../settings";
 import { Choice, Dialog, Field, Loading, usePageTitle } from "../ui/kit";
@@ -21,6 +22,7 @@ export function Account() {
   const motion = useSetting("motion");
 
   const leave = async () => {
+    await forgetSavedPages();
     await navigate("/", { viewTransition: true });
     client.clear();
   };
@@ -46,6 +48,8 @@ export function Account() {
       )}
 
       {me && <Profile key={me.id} me={me} />}
+
+      {member && <Reminder me={me} />}
 
       <section className="panel">
         <h2>Look and motion</h2>
@@ -120,6 +124,35 @@ function Profile({ me }: { me: User }) {
         </div>
         <button className="button" disabled={save.isPending}>Save</button>
       </form>
+    </section>
+  );
+}
+
+const HOURS = Array.from({ length: 17 }, (_, i) => i + 5);
+
+function Reminder({ me }: { me: User }) {
+  const client = useQueryClient();
+  const save = useMutation({
+    mutationFn: (hour: number | null) => api.put<User>("/me/reminder", { hour }),
+    onSuccess: (user) => {
+      client.setQueryData(["me"], user);
+      if (user.reminder_hour === null) toast("Reminders are off.");
+      else if (user.email_verified) toast(`Reminders are on, at ${user.reminder_hour}:00.`);
+      else toast("Check your email for a link to confirm the address.");
+    },
+  });
+  return (
+    <section className="panel">
+      <h2>Reminders</h2>
+      <p>One email on days that have something planned. Nothing on rest days.</p>
+      <Field label="Send it at" hint={me.reminder_hour !== null && !me.email_verified ? `Waiting for you to confirm ${me.email}. Choose a time again for a new link.` : undefined}>
+        {(p) => (
+          <select {...p} value={me.reminder_hour ?? ""} disabled={save.isPending} onChange={(e) => save.mutate(e.target.value === "" ? null : Number(e.target.value))}>
+            <option value="">Never</option>
+            {HOURS.map((h) => <option key={h} value={h}>{String(h).padStart(2, "0")}:00</option>)}
+          </select>
+        )}
+      </Field>
     </section>
   );
 }

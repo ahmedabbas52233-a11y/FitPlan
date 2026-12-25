@@ -11,7 +11,9 @@ import { Account } from "./pages/Account";
 import { Breathe } from "./pages/Breathe";
 import { Diary } from "./pages/Diary";
 import { Dimension } from "./pages/Dimension";
-import { Forgot, Login, Register, Reset } from "./pages/Auth";
+import { Coach } from "./pages/Coach";
+import { ConfirmEmail, Forgot, Login, Register, Reset } from "./pages/Auth";
+import { Example } from "./pages/Example";
 import { Home } from "./pages/Home";
 import { Library } from "./pages/Library";
 import { Crash, NotFound, Privacy } from "./pages/Misc";
@@ -21,6 +23,7 @@ import { Progress } from "./pages/Progress";
 import { Session } from "./pages/Session";
 import { Today } from "./pages/Today";
 import { Welcome } from "./pages/Welcome";
+import { startOfflineSupport } from "./offline";
 import { queryClient } from "./queries";
 import { Shell } from "./ui/Shell";
 
@@ -40,6 +43,8 @@ const router = createBrowserRouter([
       { path: "movements/:key", element: <MovementGuide /> },
       { path: "breathe", element: <Breathe /> },
       { path: "fourth-dimension", element: <Dimension /> },
+      { path: "coach", element: <Coach /> },
+      { path: "example", element: <Example /> },
       { path: "diary", element: <Diary /> },
       { path: "progress", element: <Progress /> },
       { path: "account", element: <Account /> },
@@ -47,6 +52,7 @@ const router = createBrowserRouter([
       { path: "register", element: <Register /> },
       { path: "forgot", element: <Forgot /> },
       { path: "reset", element: <Reset /> },
+      { path: "confirm", element: <ConfirmEmail /> },
       { path: "privacy", element: <Privacy /> },
       {
         path: "admin",
@@ -63,6 +69,8 @@ const router = createBrowserRouter([
   },
   { path: "session/:id", element: <Session />, errorElement: <Crash /> },
 ]);
+
+startOfflineSupport();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

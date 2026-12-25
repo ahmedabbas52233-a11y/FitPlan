@@ -33,7 +33,7 @@ export function niceMax(value: number): number {
   return step * 4;
 }
 
-export function WeeklyBars({ progress, selected, onSelect }: { progress: Progress; selected: number; onSelect: (i: number) => void }) {
+export function WeeklyBars({ progress, selected, onSelect }: { progress: Progress; selected?: number; onSelect?: (i: number) => void }) {
   const { weeks, goal } = progress;
   const tip = useTip();
   const max = niceMax(Math.max(goal, ...weeks.map((w) => w.minutes)));
@@ -42,7 +42,7 @@ export function WeeklyBars({ progress, selected, onSelect }: { progress: Progres
     <figure className="chart">
       <figcaption>
         <h2>Minutes per week</h2>
-        <p className="soft">The last 12 weeks. Choose a bar to see that week above.</p>
+        <p className="soft">The last 12 weeks.{onSelect && " Choose a bar to see that week above."}</p>
       </figcaption>
       <div className="bars" ref={tip.box}>
         {[1, 2, 3, 4].map((i) => (
@@ -51,9 +51,9 @@ export function WeeklyBars({ progress, selected, onSelect }: { progress: Progres
         <span className="goal-line" style={{ bottom: at(goal) }}><b>Goal {goal}</b></span>
         {weeks.map((w, i) => (
           <button
-            key={w.start} type="button" className="bar" aria-pressed={i === selected}
+            key={w.start} type="button" className="bar" aria-pressed={selected === undefined ? undefined : i === selected}
             aria-label={`${weekLabel(w.start)}: ${w.minutes} minutes`}
-            onClick={() => onSelect(i)}
+            onClick={() => onSelect?.(i)}
             {...tip.on(<><strong>{duration(w.minutes)}</strong><br />{weekLabel(w.start)}<br />Goal {goal} min</>)}
           >
             <i style={{ height: at(w.minutes) }} />

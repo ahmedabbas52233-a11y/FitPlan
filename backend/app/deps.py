@@ -92,13 +92,20 @@ Member = Annotated[User, Depends(require_member)]
 Admin = Annotated[User, Depends(require_admin)]
 
 
-def local_today(x_timezone: Annotated[str | None, Header(max_length=64)] = None) -> date:
-    """Today where the person is, so a streak doesn't break at UTC midnight."""
+def local_zone(x_timezone: Annotated[str | None, Header(max_length=64)] = None) -> str:
+    """The browser's time zone, or UTC when it sends none that exists."""
     try:
-        zone = ZoneInfo(x_timezone or "UTC")
+        return ZoneInfo(x_timezone or "UTC").key
     except (ZoneInfoNotFoundError, ValueError, OSError):
-        zone = ZoneInfo("UTC")
-    return datetime.now(zone).date()
+        return "UTC"
+
+
+Zone = Annotated[str, Depends(local_zone)]
+
+
+def local_today(zone: Zone) -> date:
+    """Today where the person is, so a streak doesn't break at UTC midnight."""
+    return datetime.now(ZoneInfo(zone)).date()
 
 
 Today = Annotated[date, Depends(local_today)]

@@ -122,7 +122,7 @@ function Pages({ entries, dated, onEdit }: { entries: Entry[]; dated?: boolean; 
             </p>
             {e.note && <p className="pages-note">{e.note}</p>}
           </div>
-          <button type="button" className="link-button" aria-label={`Edit ${e.activity.title} on ${fullDay(e.planned_date)}`} onClick={() => onEdit(e)}>{e.note ? "Edit" : "Add a note"}</button>
+          <button type="button" className="link-button" aria-label={`${e.note ? "Edit" : "Add a note"}: ${e.activity.title} on ${fullDay(e.planned_date)}`} onClick={() => onEdit(e)}>{e.note ? "Edit" : "Add a note"}</button>
         </li>
       ))}
     </ul>

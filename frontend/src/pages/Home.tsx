@@ -61,7 +61,7 @@ export function Home() {
           </p>
           <div className="actions">
             <Link to={me ? "/today" : "/welcome"} className="button button-big" viewTransition>{me ? "Go to today" : "Plan my week"}</Link>
-            <a href="#movements" className="button button-big button-chalk">Try a movement</a>
+            <Link to="/example" className="button button-big button-chalk" viewTransition>See an example</Link>
           </div>
           <p className="story-hint">Example week. Drag it: the rings turn through a <Link to="/fourth-dimension" viewTransition>fourth dimension</Link>.</p>
         </div>
@@ -93,6 +93,7 @@ const STOPS = [
   { to: "/today", title: "Today", text: "What's next, what's left, and one button to start." },
   { to: "/plan", title: "Your week", text: "Drag sessions between days, or let FitPlan fill the gaps." },
   { to: "/diary", title: "Diary", text: "A month of rings, with the notes you left yourself." },
+  { to: "/coach", title: "Coach", text: "Say how you feel, and it finds a session that fits." },
   { to: "/breathe", title: "Breathe", text: "One, three or five minutes, paced by the rings." },
 ];
 

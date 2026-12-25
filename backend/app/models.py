@@ -33,6 +33,7 @@ class User(Base):
         CheckConstraint("is_guest OR (email IS NOT NULL AND password_hash IS NOT NULL)", name="ck_users_member_has_login"),
         CheckConstraint("weekly_goal BETWEEN 10 AND 2000", name="ck_users_goal"),
         CheckConstraint("role IN ('member', 'admin')", name="ck_users_role"),
+        CheckConstraint("reminder_hour BETWEEN 0 AND 23", name="ck_users_reminder_hour"),
         Index("uq_users_email_lower", text("lower(email)"), unique=True),
     )
 
@@ -44,6 +45,11 @@ class User(Base):
     is_guest: Mapped[bool] = mapped_column(Boolean, default=True)
     is_disabled: Mapped[bool] = mapped_column(Boolean, default=False)
     weekly_goal: Mapped[int] = mapped_column(Integer, default=150)
+    email_verified: Mapped[bool] = mapped_column(Boolean, default=False, server_default=text("false"))
+    # Local hour of the daily reminder; NULL means no reminders.
+    reminder_hour: Mapped[int | None] = mapped_column(SmallInteger)
+    timezone: Mapped[str] = mapped_column(String(64), default="UTC", server_default="UTC")
+    reminded_on: Mapped[date | None] = mapped_column(Date)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     last_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
@@ -59,11 +65,15 @@ class LoginSession(Base):
     user: Mapped[User] = relationship()
 
 
-class PasswordReset(Base):
-    __tablename__ = "password_resets"
+class EmailToken(Base):
+    """A single-use link sent by email: to choose a new password, or to confirm the address."""
+
+    __tablename__ = "email_tokens"
+    __table_args__ = (CheckConstraint("purpose IN ('reset', 'confirm')", name="ck_email_tokens_purpose"),)
 
     token_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    purpose: Mapped[str] = mapped_column(String(10))
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 

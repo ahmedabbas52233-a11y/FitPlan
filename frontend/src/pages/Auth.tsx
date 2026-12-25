@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router";
 import { api, ApiError, type Segment, type User } from "../api";
+import { forgetSavedPages } from "../offline";
 import { useMe } from "../queries";
 import { Field, Knot, usePageTitle } from "../ui/kit";
 import { toast } from "../ui/toast";
@@ -36,6 +37,7 @@ function useEnter() {
   const client = useQueryClient();
   const navigate = useNavigate();
   return async (user: User) => {
+    await forgetSavedPages();
     client.clear();
     client.setQueryData(["me"], user);
     await navigate("/today", { viewTransition: true });
@@ -144,6 +146,28 @@ export function Reset() {
         </Field>
         <button className="button" disabled={reset.isPending}>Change password</button>
       </form>
+    </Gate>
+  );
+}
+
+export function ConfirmEmail() {
+  const client = useQueryClient();
+  const navigate = useNavigate();
+  const [token] = useState(() => location.hash.slice(1));
+  // A button rather than an automatic request: mail scanners open links too.
+  const confirm = useMutation({
+    mutationFn: () => api.post<void>("/auth/confirm", { token }),
+    onSuccess: async () => {
+      await client.invalidateQueries({ queryKey: ["me"] });
+      await navigate("/today", { viewTransition: true });
+      toast("Email confirmed. Your reminders are on.");
+    },
+    onError: () => {},
+  });
+  return (
+    <Gate title="Confirm your email" intro="One click and your daily reminders start.">
+      <FormError error={confirm.error} />
+      <button type="button" className="button" disabled={!token || confirm.isPending} onClick={() => confirm.mutate()}>Confirm my email</button>
     </Gate>
   );
 }

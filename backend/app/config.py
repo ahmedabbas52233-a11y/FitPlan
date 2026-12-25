@@ -30,6 +30,11 @@ class Settings(BaseSettings):
     smtp_password: str = ""
     mail_from: str = "FitPlan <no-reply@localhost>"
 
+    # Optional AI coach. Any service with an OpenAI-style chat API works.
+    ai_api_key: str = ""
+    ai_base_url: str = "https://generativelanguage.googleapis.com/v1beta/openai/"
+    ai_model: str = "gemini-3.8-flash"
+
     @field_validator("database_url")
     @classmethod
     def use_psycopg(cls, value: str) -> str:
