@@ -1,0 +1,10 @@
+{
+  "name": "FitPlan",
+  "short_name": "FitPlan",
+  "description": "Plan your week of movement as seven linked rings.",
+  "start_url": "/today",
+  "display": "standalone",
+  "background_color": "#0a4a45",
+  "theme_color": "#0a4a45",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

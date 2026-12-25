@@ -1,0 +1,25 @@
+# The whole app on http://localhost:8000 with its own PostgreSQL:
+#   docker compose up --build
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: fitplan
+      POSTGRES_PASSWORD: fitplan
+      POSTGRES_DB: fitplan
+    volumes: [data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fitplan"]
+      interval: 3s
+      retries: 20
+  app:
+    build: .
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      DATABASE_URL: postgresql://fitplan:fitplan@db:5432/fitplan
+      ENVIRONMENT: development # plain http on localhost cannot use secure cookies
+      APP_URL: http://localhost:8000
+    ports: ["127.0.0.1:8000:8000"]
+volumes:
+  data:
