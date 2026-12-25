@@ -8,7 +8,7 @@ Plan a week of movement as seven linked rings, follow guided 3D sessions, and wa
 
 Built with **Python** (FastAPI, SQLAlchemy, Alembic), **PostgreSQL**, and **React** with TypeScript and three.js.
 
-[Screenshots](#screenshots) | [Features](#features) | [How it works](#how-it-works) | [Run it](#run-it-on-windows) | [Tests](#tests) | [Put it online](#put-it-online)
+[Screenshots](#screenshots) | [Features](#features) | [How it works](#how-it-works) | [Run it](#run-it) | [Tests](#tests) | [Put it online](#put-it-online)
 
 ## Screenshots
 
@@ -40,13 +40,13 @@ Built with **Python** (FastAPI, SQLAlchemy, Alembic), **PostgreSQL**, and **Reac
 
 - **Example week.** A filled week to play with at `/example`. Nothing is sent or saved.
 - **Setup.** Choose a goal and the movements you like, and FitPlan builds a library and a first week.
-- **Plan.** Drag sessions between days, repeat them weekly, or let FitPlan close the gap to your goal. It never puts two hard days side by side.
+- **Plan.** Drag sessions between days, repeat them weekly, or let FitPlan fill the gap to your goal. The sessions it adds never put two hard days side by side.
 - **Guided sessions.** A 3D figure shows the movement while the circle around it counts your time. The clock survives a reload.
 - **Coach.** Type "20 minutes, but my legs are tired" and get sessions that fit. It uses a language model when you add a key, and built-in rules when you don't.
 - **Diary and progress.** Notes, search, a month of rings, weekly charts, milestones and a slider through 12 weeks.
 - **Breathe.** One, three or five minutes, paced by the rings.
 - **Reminders.** One email on days that have something planned, at the hour you choose, after you confirm your address.
-- **Works offline.** Install it on a phone and look at your plan without a connection.
+- **Works offline.** Once the site is online, install it on a phone and look at your plan without a connection.
 - **Accounts.** Start as a guest, and signing up brings the plan along. Password reset, data export and account deletion are built in.
 - **Admin.** Usage overview, shared library with CSV import, members and an audit log.
 
@@ -81,6 +81,7 @@ frontend/src/
   pages/  ui/      screens and shared parts
   sw.js            offline support
 e2e/               browser tests
+run.py             setup, start and test commands
 ```
 
 ### The fourth dimension
@@ -92,7 +93,7 @@ Each day is a fibre of the [Hopf fibration](https://en.wikipedia.org/wiki/Hopf_f
 ### The coach
 
 1. Messages about pain, illness or distress get a fixed, careful answer. They never reach the planner or the model.
-2. With a key, a language model picks from a numbered list of the person's own activities. The server checks every answer, so it can't invent one.
+2. With a key, a language model picks from a numbered list: the person's library, plus movements they haven't added yet. The server checks every answer, so it can't invent one.
 3. Without a key, or when the model is slow or wrong, plain rules read the time, mood and sore spots from the message.
 
 The model gets the message, activity names and the week's minutes. It never gets names, emails or diary notes.
@@ -101,80 +102,44 @@ The model gets the message, activity names and the week's minutes. It never gets
 
 - Argon2 passwords. Session tokens live in an HttpOnly cookie, and only their hashes are stored.
 - Writes need a custom header, which blocks cross-site requests. Sign-in, reset and the coach are throttled in the database.
-- A content security policy allows scripts from the app only. Every query is scoped to its owner, and tests check that.
+- A content security policy allows scripts from the app only. Plans, diaries and personal activities are visible only to their owner, and tests check that.
 - Everything works by keyboard, and every drag has a form that does the same. Status never relies on colour alone.
 - Reduced motion holds the scenes still, from the device setting or in the app.
 
-## Run it on Windows
+## Run it
 
-You need Python 3.11 or newer, Node.js 22 or newer, Git and PostgreSQL. In PowerShell:
-
-**1. Get the code and make a database.** `psql` asks for the password you chose when you installed PostgreSQL. Put your own password in place of `choose-a-password`.
+Install these first: [Python](https://www.python.org/downloads/) 3.11 or newer, [Node.js](https://nodejs.org) 22 or newer, [PostgreSQL](https://www.postgresql.org/download/) and [Git](https://git-scm.com). Then, in PowerShell:
 
 ```powershell
 cd D:\Projects
 git clone https://github.com/ahmedabbas52233-a11y/FitPlan.git
-psql -U postgres -c "CREATE ROLE fitplan LOGIN PASSWORD 'choose-a-password'"
-psql -U postgres -c "CREATE DATABASE fitplan OWNER fitplan"
+cd FitPlan
+python run.py setup
+python run.py start
 ```
 
-If `psql` isn't found, use its full path, such as `& "C:\Program Files\PostgreSQL\17\bin\psql.exe"`.
+Setup installs the packages, asks once for the password you chose when you installed PostgreSQL, and creates the database, its tables and `backend/.env`. Start opens the app at http://localhost:5173 and the API reference at http://localhost:8000/api/docs. Press Ctrl+C to stop.
 
-**2. Start the API.** In `.env`, set `DATABASE_URL` to the password from step 1.
+| Later | Command |
+| --- | --- |
+| Get a new version | `git pull`, then `python run.py setup` |
+| Make yourself an admin | `python run.py admin you@example.com` |
+| Run all tests | `python run.py test` |
 
-```powershell
-cd D:\Projects\FitPlan\backend
-python -m venv .venv
-.venv\Scripts\python -m pip install -r requirements-dev.txt
-copy .env.example .env
-notepad .env
-.venv\Scripts\python -m alembic upgrade head
-.venv\Scripts\python -m app.cli create-admin you@example.com --name "Your Name"
-.venv\Scripts\python -m uvicorn app.main:app --reload
-```
+The same commands work on macOS and Linux, where Python may be called `python3`.
 
-**3. Start the website** in a second PowerShell window.
+**With Docker** you need nothing else: `docker compose up --build`, then open http://localhost:8000. To make an admin, run `docker compose exec app python -m app.cli create-admin you@example.com`.
 
-```powershell
-cd D:\Projects\FitPlan\frontend
-npm install
-npm run dev
-```
-
-Open http://localhost:5173. The API reference is at http://localhost:8000/api/docs.
-
-With Docker, `docker compose up --build` does all of it and serves http://localhost:8000.
-
-**Optional: a language model for the coach.** Get a free key from [Google AI Studio](https://aistudio.google.com) or [Groq](https://console.groq.com), and set `AI_API_KEY` in `.env`. The file shows the settings for both.
+**A language model for the coach** is optional. Get a free key from [Google AI Studio](https://aistudio.google.com) or [Groq](https://console.groq.com) and set `AI_API_KEY` in `backend/.env`. That file shows the settings for both.
 
 ## Tests
 
-| Where | What | Run |
-| --- | --- | --- |
-| `backend/tests` | 74 tests of the rules and the API, on a real PostgreSQL | `python -m pytest` |
-| `e2e` | 46 browser tests: every page on a desktop and a phone, full journeys, offline use and accessibility | `python -m pytest` |
+`python run.py test` runs everything on a separate database, `fitplan_test`, which it wipes each time.
 
-Both wipe the database they use, so give them their own:
+- **74 backend tests** in `backend/tests` cover the planning rules and the API on a real PostgreSQL.
+- **46 browser tests** in `e2e` open every page on a desktop and a phone, walk through full journeys, and check offline use and accessibility.
 
-```powershell
-psql -U postgres -c "CREATE DATABASE fitplan_test OWNER fitplan"
-$env:TEST_DATABASE_URL = "postgresql://fitplan:choose-a-password@localhost:5432/fitplan_test"
-cd D:\Projects\FitPlan\backend
-.venv\Scripts\python -m pytest
-```
-
-For the browser tests, build the website first:
-
-```powershell
-cd D:\Projects\FitPlan\frontend
-npm run build
-cd ..\e2e
-..\backend\.venv\Scripts\python -m pip install -r requirements.txt
-..\backend\.venv\Scripts\python -m playwright install chromium
-..\backend\.venv\Scripts\python -m pytest
-```
-
-GitHub Actions runs both on every push, and builds the Docker image.
+GitHub Actions runs them on Linux and Windows on every push, and builds the Docker image.
 
 ## Put it online
 
